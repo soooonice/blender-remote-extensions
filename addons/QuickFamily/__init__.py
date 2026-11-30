@@ -60,10 +60,18 @@ CLASSES = (
 )
 
 
+@bpy.app.handlers.persistent
+def before_save_or_history(*args):
+    if _overlay: _overlay.restore_names()
+
+
 def handler_pairs():
 
     handlers = bpy.app.handlers
     return (
+        (handlers.save_pre,before_save_or_history),
+        (handlers.undo_pre,before_save_or_history),
+        (handlers.redo_pre,before_save_or_history),
         (
             handlers.depsgraph_update_post,
             depsgraph_callback

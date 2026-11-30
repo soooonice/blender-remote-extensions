@@ -37,6 +37,11 @@ class QUICKFAMILY_PG_settings(bpy.types.PropertyGroup):
         update=update_enabled,
     )
 
+    show_names: BoolProperty(
+        name="Show Names", description="Color the names of parents and children of the selected active object",
+        default=True, update=update_settings,
+    )
+
     depth: EnumProperty(
         name="Depth",
         description="Maximum parent and child hierarchy depth",
@@ -171,6 +176,7 @@ class VIEW3D_PT_quick_family(bpy.types.Panel):
         )
         col = layout.column(align=True)
         col.active = settings.enabled
+        col.prop(settings, "show_names")
         # ----------------------------------------------------
         # Row 2: Depth
         # ----------------------------------------------------

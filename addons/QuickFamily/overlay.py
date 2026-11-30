@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import bpy
+import blf
 import gpu
 import numpy as np
 
@@ -63,6 +64,9 @@ class QuickFamilyOverlay:
         self.relation_shader = None
         self.screen_batch = None
         self.last_error = None
+        self.name_handler = None
+        self.native_names = {}
+        self.name_timer = self.sync_names
 
     # ========================================================
     # GPU INITIALIZATION
@@ -907,6 +911,65 @@ class QuickFamilyOverlay:
     # START / STOP
     # ========================================================
 
+    def name_targets(self, ctx):
+        settings = getattr(ctx.scene, "quick_family", None)
+        active = ctx.active_object
+        if not (settings and settings.enabled and settings.show_names and ctx.mode == 'OBJECT'
+                and active and active.select_get(view_layer=ctx.view_layer)
+                and ctx.space_data.overlay.show_overlays and ctx.space_data.overlay.show_text):
+            return ()
+        targets, _ = self.get_hierarchy(active, get_max_depth(settings))
+        return [(obj, settings.parent_color if parent else settings.child_color)
+                for obj, parent, depth in targets if obj.visible_get(view_layer=ctx.view_layer, viewport=ctx.space_data)]
+
+    def restore_names(self):
+        for obj in self.native_names.values():
+            try: obj.show_name = True
+            except (ReferenceError, RuntimeError): pass
+        self.native_names.clear()
+
+    def sync_names(self):
+        wanted = {}
+        ctx = bpy.context
+        for win in ctx.window_manager.windows:
+            for area in win.screen.areas:
+                if area.type != 'VIEW_3D': continue
+                with ctx.temp_override(window=win, area=area):
+                    for obj, _ in self.name_targets(ctx):
+                        if obj.show_name or obj.session_uid in self.native_names:
+                            wanted[obj.session_uid] = obj
+        changed = False
+        for uid in self.native_names.keys() - wanted.keys():
+            obj = self.native_names.pop(uid)
+            try: obj.show_name = True
+            except (ReferenceError, RuntimeError): pass
+            changed = True
+        for uid, obj in wanted.items():
+            if obj.show_name and obj.is_editable:
+                self.native_names[uid] = obj
+                obj.show_name = False
+                changed = True
+        if changed: redraw_viewports()
+        return .15
+
+    def draw_names(self):
+        ctx = bpy.context
+        if not ctx.region_data or not ctx.space_data.overlay.show_overlays or not ctx.space_data.overlay.show_text: return
+        labels = {obj.session_uid:(obj,color) for obj,color in self.name_targets(ctx)}
+        for uid,obj in self.native_names.items():
+            if uid not in labels:
+                try:
+                    if obj.visible_get(view_layer=ctx.view_layer, viewport=ctx.space_data):
+                        labels[uid]=(obj,(*ctx.preferences.themes[0].view_3d.space.text,1))
+                except ReferenceError: pass
+        blf.size(0, 12 * ctx.preferences.system.ui_scale)
+        for obj,color in labels.values():
+            pt=location_3d_to_region_2d(ctx.region, ctx.region_data, obj.matrix_world.translation)
+            if pt is None: continue
+            blf.color(0,*color)
+            blf.position(0,pt.x+4,pt.y+3,0)
+            blf.draw(0,obj.name)
+
     def start(self):
         if self.handler is None:
             self.handler = (
@@ -918,8 +981,17 @@ class QuickFamilyOverlay:
                 )
             )
         self.subscribe()
+        if self.name_handler is None:
+            self.name_handler=bpy.types.SpaceView3D.draw_handler_add(self.draw_names,(), 'WINDOW','POST_PIXEL')
+        if not bpy.app.timers.is_registered(self.name_timer):
+            bpy.app.timers.register(self.name_timer, first_interval=.15)
 
     def stop(self):
+        if bpy.app.timers.is_registered(self.name_timer): bpy.app.timers.unregister(self.name_timer)
+        if self.name_handler is not None:
+            bpy.types.SpaceView3D.draw_handler_remove(self.name_handler,'WINDOW')
+            self.name_handler=None
+        self.restore_names()
         if self.handler is not None:
             try:
                 bpy.types.SpaceView3D.draw_handler_remove(
