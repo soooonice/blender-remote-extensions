@@ -919,8 +919,13 @@ class QuickFamilyOverlay:
                 and ctx.space_data.overlay.show_overlays and ctx.space_data.overlay.show_text):
             return ()
         targets, _ = self.get_hierarchy(active, get_max_depth(settings))
-        return [(obj, settings.parent_color if parent else settings.child_color)
-                for obj, parent, depth in targets if obj.visible_get(view_layer=ctx.view_layer, viewport=ctx.space_data)]
+        theme = ctx.preferences.themes[0].view_3d
+        labels = [(active, (*theme.object_active[:3], 1.0))]
+        for obj, is_parent, depth in targets:
+            if obj.visible_get(view_layer=ctx.view_layer, viewport=ctx.space_data):
+                color = settings.parent_color if is_parent else settings.child_color
+                labels.append((obj, (*color[:3], color[3] * depth_alpha(depth, settings.decay))))
+        return labels
 
     def restore_names(self):
         for obj in self.native_names.values():

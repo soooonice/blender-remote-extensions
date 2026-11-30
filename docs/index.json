@@ -51,7 +51,7 @@
       "id": "quickfamily",
       "name": "QuickFamily",
       "tagline": "Show object hierarchies with outlines and relationship lines",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "type": "add-on",
       "maintainer": "nice",
       "license": [
@@ -62,9 +62,9 @@
       "tags": [
         "User Interface"
       ],
-      "archive_url": "./quickfamily-1.0.2.zip",
-      "archive_size": 12515,
-      "archive_hash": "sha256:70bc68937887cceec9d173d2166007e9d945ce91e6bde75d97abf16d3258763d"
+      "archive_url": "./quickfamily-1.0.3.zip",
+      "archive_size": 12688,
+      "archive_hash": "sha256:09c65b48195dcf88bab06950bcb6f3a91fb6986302f0246673d060fb53d66ceb"
     },
     {
       "schema_version": "1.0.0",

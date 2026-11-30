@@ -7,3 +7,5 @@
 在 Blender 偏好设置中使用 Install from Disk 安装 ZIP，启用 QuickFamily。展开插件设置可查看实际安装目录。操作入口为 3D 视图 → N 侧栏 → View → Quick Family。
 
 Show Names 控制选中活动对象时的父子级名称，沿用对应轮廓颜色和深度设置。
+
+活动对象名称使用当前主题的活动选中色；祖先和后代名称遵循轮廓的颜色、透明度与 Decay。
