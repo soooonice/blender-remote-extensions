@@ -10,7 +10,6 @@ from .bambu import flatten_preset
 from .bambu import preset_defaults
 from .bambu import read_estimates
 from .bambu import read_machine_limits
-from .bambu import read_project_settings
 from .bambu import resolve_config
 from .bambu import run_bambu_cli
 from .common import CONFIG
@@ -1218,28 +1217,6 @@ def _nozzle_items(cfg=None):
 def _mark_dirty():
     STATE["dirty"] = True
     _tag_redraw()
-
-
-def _on_project_change(self, context):
-    path = bpy.path.abspath(self.slice_preview_project or "")
-    STATE["project"] = path if path and os.path.isfile(path) else None
-    if STATE["project"]:
-        proj = read_project_settings(STATE["project"])
-        if proj:
-            _SYNC_GUARD["busy"] = True
-            try:
-                d = preset_defaults(STATE.get("cfg") or resolve_config(), proj)
-                for key in ("support","support_angle","support_iface","support_branch","support_small"):
-                    setattr(self, "slice_preview_"+key, d[key])
-                self.slice_preview_support_z = d["support_top_z"]
-                self.slice_preview_support_xy = d["support_xy"]
-            except Exception:
-                pass
-            finally:
-                _SYNC_GUARD["busy"] = False
-            _log("project: %s (%d settings)"
-                 % (os.path.basename(STATE["project"]), len(proj)))
-    _mark_dirty()
 
 
 def _on_settings_change(self, context):

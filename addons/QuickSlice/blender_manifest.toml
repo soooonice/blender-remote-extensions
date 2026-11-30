@@ -1,8 +1,8 @@
 schema_version = "1.0.0"
 
 id = "quick_slice"
-version = "1.0.0"
-name = "Quick Slice"
+version = "1.0.1"
+name = "QuickSlice"
 tagline = "Preview Bambu Studio toolpaths, filament use and print time"
 maintainer = "nice"
 type = "add-on"

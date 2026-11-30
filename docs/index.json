@@ -51,7 +51,7 @@
       "id": "quickfamily",
       "name": "QuickFamily",
       "tagline": "Show object hierarchies with outlines and relationship lines",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "type": "add-on",
       "maintainer": "nice",
       "license": [
@@ -62,9 +62,9 @@
       "tags": [
         "User Interface"
       ],
-      "archive_url": "./quickfamily-1.0.0.zip",
-      "archive_size": 11041,
-      "archive_hash": "sha256:1be0168f08168318530fe5f782ccaab0feefad001f5e715d69944e7c6729eb57"
+      "archive_url": "./quickfamily-1.0.1.zip",
+      "archive_size": 11521,
+      "archive_hash": "sha256:58c4d4ba5e3956820650b19012f14c31ca2c3cc13fb002ea6d3a8c05fd83de09"
     },
     {
       "schema_version": "1.0.0",
@@ -109,9 +109,9 @@
     {
       "schema_version": "1.0.0",
       "id": "quick_slice",
-      "name": "Quick Slice",
+      "name": "QuickSlice",
       "tagline": "Preview Bambu Studio toolpaths, filament use and print time",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "type": "add-on",
       "maintainer": "nice",
       "license": [
@@ -125,9 +125,9 @@
       "tags": [
         "User Interface"
       ],
-      "archive_url": "./quick_slice-1.0.0.zip",
-      "archive_size": 34170,
-      "archive_hash": "sha256:ca93657983c83d31b8a76abc881427015ab0c506aa7209fbdab4cfd131c6a6b4"
+      "archive_url": "./quick_slice-1.0.1.zip",
+      "archive_size": 33736,
+      "archive_hash": "sha256:229d535303cbae3b25a7d8c207428462b9264f2b5db17a9dbdd79fc2dac3c5e8"
     }
   ]
 }

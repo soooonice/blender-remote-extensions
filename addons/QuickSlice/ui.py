@@ -20,7 +20,6 @@ from .preview import _on_object_color
 from .preview import _on_object_layer
 from .preview import _on_object_layer_frac
 from .preview import _on_printer_change
-from .preview import _on_project_change
 from .preview import _on_settings_change
 from .preview import _on_shading
 from .preview import _on_sides_change
@@ -248,7 +247,7 @@ class SLICEPREVIEW_PT_panel(bpy.types.Panel):
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
     bl_category = "View"
-    bl_label = "Quick Slice"
+    bl_label = "QuickSlice"
 
     def draw(self, context):
         layout = self.layout
@@ -314,7 +313,6 @@ class SLICEPREVIEW_PT_panel(bpy.types.Panel):
         col.prop(scene, "slice_preview_printer", text="Printer")
         col.prop(scene, "slice_preview_nozzle", text="Nozzle")
         col.prop(scene, "slice_preview_layer_height", text="Layer height")
-        col.prop(scene, "slice_preview_project", text="Support .3mf")
         col.prop(scene, "slice_preview_support", text="Support")
         if scene.slice_preview_support != "none":
             col.prop(scene, "slice_preview_support_angle", text="Angle")
@@ -410,10 +408,22 @@ class SLICEPREVIEW_PT_panel(bpy.types.Panel):
                 cl.name = name
 
 
+
+class QuickSlicePreferences(bpy.types.AddonPreferences):
+    bl_idname = __package__
+
+    def draw(self, context):
+        from pathlib import Path
+        col = self.layout.column(align=True)
+        col.label(text="3D 视图 → N 侧栏 → View → QuickSlice")
+        col.label(text="需要 Bambu Studio。选择网格，点击 Slice Selected，再拖动层滑块查看刀路。")
+        col.label(text="安装目录：" + str(Path(__file__).resolve().parent), icon='FILE_FOLDER')
+
+
 def register_ui():
     global _UI_REGISTERED, _UI_CLASSES
     _UI_CLASSES = [
-        SLICEPREVIEW_OT_clear,
+        QuickSlicePreferences,        SLICEPREVIEW_OT_clear,
         SLICEPREVIEW_OT_clear_all,
         SLICEPREVIEW_OT_expand,
         SLICEPREVIEW_OT_obj_update,
@@ -427,8 +437,6 @@ def register_ui():
     ]
     for cls in _UI_CLASSES:
         bpy.utils.register_class(cls)
-    bpy.types.Scene.slice_preview_project = bpy.props.StringProperty(
-        name="Support project", subtype='FILE_PATH', update=_on_project_change)
     bpy.types.Scene.slice_preview_layer = bpy.props.IntProperty(
         name="Layer",
         description="Topmost layer shown in the preview",
@@ -566,7 +574,7 @@ def unregister_ui():
             delattr(bpy.types.Object, attr)
         except Exception:
             pass
-    for attr in ("slice_preview_project", "slice_preview_printer", "slice_preview_nozzle",
+    for attr in ("slice_preview_printer", "slice_preview_nozzle",
                  "slice_preview_layer_height", "slice_preview_walls",
                  "slice_preview_support_angle", "slice_preview_support_z",
                  "slice_preview_support_xy", "slice_preview_support_iface",

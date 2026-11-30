@@ -1,3 +1,7 @@
 # QuickFamily
 
-在 3D 视图按 N 打开侧栏，进入 View → QuickFamily，启用显示。选择有父子关系的对象，用轮廓和关系线查看层级。面板中可调整显示深度、颜色和线条设置。视图的 Overlays 开关需要开启。
+在 3D 视图按 N 打开侧栏，进入 View → Quick Family，启用显示。选择有父子关系的对象，用轮廓和关系线查看层级。面板中可调整显示深度、颜色和线条设置。视图的 Overlays 开关需要开启。
+
+## 安装与入口
+
+在 Blender 偏好设置中使用 Install from Disk 安装 ZIP，启用 QuickFamily。展开插件设置可查看实际安装目录。操作入口为 3D 视图 → N 侧栏 → View → Quick Family。

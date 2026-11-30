@@ -417,47 +417,9 @@ def _rgb_to_hex(rgb):
         max(0, min(255, int(round(c * 255)))) for c in rgb[:3])
 
 
-PROJECT_KEYS = {
-    "support_threshold_angle", "support_top_z_distance",
-    "support_bottom_z_distance", "support_object_xy_distance",
-    "support_interface_spacing", "support_base_pattern_spacing",
-    "support_remove_small_overhang", "support_critical_regions_only",
-    "support_on_build_plate_only", "support_expansion",
-    "support_interface_top_layers", "support_interface_bottom_layers",
-    "tree_support_branch_distance", "tree_support_branch_diameter",
-    "tree_support_branch_angle", "tree_support_wall_count",
-}
-
-
-def read_project_settings(path):
-    """Process settings embedded in a Bambu project (.3mf).
-
-    Bambu stores the settings actually used by the GUI in
-    Metadata/project_settings.config, which can differ from the system preset
-    (denser support interface, contact distance 0, ...).
-    """
-    if not path or not os.path.isfile(path):
-        return {}
-    try:
-        import zipfile
-        with zipfile.ZipFile(path) as zf:
-            names = [n for n in zf.namelist()
-                     if n.replace("\\", "/").endswith(
-                         "Metadata/project_settings.config")]
-            if not names:
-                return {}
-            raw = zf.read(names[0]).decode("utf-8", "replace")
-        data = json.loads(raw)
-        return data if isinstance(data, dict) else {}
-    except Exception as exc:
-        _log("project settings not readable: %s" % exc)
-        return {}
-
-
-def preset_defaults(cfg, project=None):
+def preset_defaults(cfg):
     """The handful of values the panel shows, read from the current presets."""
     proc = flatten_preset(cfg["process_json"])
-    proc.update(project or {})
     fil = flatten_preset(cfg["filament_json"])
 
     def _first(value, default):
@@ -500,12 +462,6 @@ def build_slice_files(cfg, params, tmpdir):
     proc["layer_height"] = "%.3f" % float(params["layer_height"])
     proc["wall_loops"] = str(max(1, int(params.get("walls", 2))))
 
-    project = read_project_settings(STATE.get("project"))
-    for key, value in project.items():
-        if key in PROJECT_KEYS or key.startswith(("support_", "tree_support_")) or key == "enable_support":
-            if isinstance(value, (str, int, float)):
-                proc[key] = value
-    d = preset_defaults(cfg, project)
     support = params.get("support", "auto")
     if support == "none":
         proc["enable_support"] = "0"
@@ -513,22 +469,13 @@ def build_slice_files(cfg, params, tmpdir):
         proc["enable_support"] = "1"
         if support not in str(proc.get("support_type", "")):
             proc["support_type"] = support + "(auto)"
-    for key, panel, factory in (
-            ("support_interface_spacing", params.get("support_iface"),
-             d.get("support_iface")),
-            ("tree_support_branch_distance", params.get("support_branch"),
-             d.get("support_branch")),
-            ("support_threshold_angle", params.get("support_angle"),
-             d.get("support_angle")),
-            ("support_top_z_distance", params.get("support_top_z"),
-             d.get("support_top_z")),
-            ("support_object_xy_distance", params.get("support_xy"),
-             d.get("support_xy"))):
-        if panel is None or factory is None:
-            continue
-        if abs(float(panel) - float(factory)) > 1e-6:
-            proc[key] = ("%d" % int(panel) if key.endswith("angle")
-                         else "%.2f" % float(panel))
+    for key, field in (("support_interface_spacing","support_iface"),
+                       ("tree_support_branch_distance","support_branch"),
+                       ("support_threshold_angle","support_angle"),
+                       ("support_top_z_distance","support_top_z"),
+                       ("support_object_xy_distance","support_xy")):
+        if field in params:
+            proc[key] = str(params[field])
     proc["sparse_infill_density"] = "%d%%" % int(params["infill_density"])
     proc["sparse_infill_pattern"] = str(params["infill_pattern"])
     fil = flatten_preset(cfg["filament_json"])

@@ -3,7 +3,7 @@ import bpy
 from bpy.props import PointerProperty
 from .common import INSTANCE_KEY, CLEANUP_KEY, LEGACY_CLEANUP_KEY, redraw_viewports
 from .overlay import QuickFamilyOverlay
-from .settings import QUICKFAMILY_PG_settings, VIEW3D_PT_quick_family
+from .settings import QuickFamilyPreferences, QUICKFAMILY_PG_settings, VIEW3D_PT_quick_family
 
 _overlay = None
 
@@ -54,6 +54,7 @@ def load_post_callback(*args):
 # ============================================================
 
 CLASSES = (
+    QuickFamilyPreferences,
     QUICKFAMILY_PG_settings,
     VIEW3D_PT_quick_family,
 )

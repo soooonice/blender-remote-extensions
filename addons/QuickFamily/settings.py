@@ -147,7 +147,7 @@ class QUICKFAMILY_PG_settings(bpy.types.PropertyGroup):
 
 class VIEW3D_PT_quick_family(bpy.types.Panel):
 
-    bl_label = "QuickFamily"
+    bl_label = "Quick Family"
     bl_idname = "VIEW3D_PT_quick_family"
 
     bl_space_type = 'VIEW_3D'
@@ -239,3 +239,14 @@ class VIEW3D_PT_quick_family(bpy.types.Panel):
             text="",
             slider=True
         )
+
+class QuickFamilyPreferences(bpy.types.AddonPreferences):
+    bl_idname = __package__
+
+    def draw(self, context):
+        from pathlib import Path
+        col = self.layout.column(align=True)
+        col.label(text="3D 视图 → N 侧栏 → View → Quick Family")
+        col.label(text="启用层级显示后，选择有父子关系的对象查看轮廓和关系线。")
+        col.label(text="安装目录：" + str(Path(__file__).resolve().parent), icon='FILE_FOLDER')
+
