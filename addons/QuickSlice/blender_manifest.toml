@@ -1,0 +1,18 @@
+schema_version = "1.0.0"
+
+id = "quick_slice"
+version = "1.0.0"
+name = "Quick Slice"
+tagline = "Preview Bambu Studio toolpaths, filament use and print time"
+maintainer = "nice"
+type = "add-on"
+
+tags = ["User Interface"]
+
+website = "https://github.com/soooonice/blender-remote-extensions/tree/main/addons/QuickSlice"
+
+blender_version_min = "5.3.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+[permissions]
+files = "Read slicer presets and write temporary STL and G-code files"

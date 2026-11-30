@@ -48,6 +48,26 @@
     },
     {
       "schema_version": "1.0.0",
+      "id": "quickfamily",
+      "name": "QuickFamily",
+      "tagline": "Show object hierarchies with outlines and relationship lines",
+      "version": "1.0.0",
+      "type": "add-on",
+      "maintainer": "nice",
+      "license": [
+        "SPDX:GPL-3.0-or-later"
+      ],
+      "blender_version_min": "5.3.0",
+      "website": "https://github.com/soooonice/blender-remote-extensions/tree/main/addons/QuickFamily",
+      "tags": [
+        "User Interface"
+      ],
+      "archive_url": "./quickfamily-1.0.0.zip",
+      "archive_size": 11041,
+      "archive_hash": "sha256:1be0168f08168318530fe5f782ccaab0feefad001f5e715d69944e7c6729eb57"
+    },
+    {
+      "schema_version": "1.0.0",
       "id": "quickscene",
       "name": "QuickScene",
       "tagline": "Quick scene and view layer switching",
@@ -85,6 +105,29 @@
       "archive_url": "./quick_remap_users-1.0.2.zip",
       "archive_size": 4901,
       "archive_hash": "sha256:823b165a6a01857526c11ff9608fed205281cf1e13a97d9433e5f75440d9b2f2"
+    },
+    {
+      "schema_version": "1.0.0",
+      "id": "quick_slice",
+      "name": "Quick Slice",
+      "tagline": "Preview Bambu Studio toolpaths, filament use and print time",
+      "version": "1.0.0",
+      "type": "add-on",
+      "maintainer": "nice",
+      "license": [
+        "SPDX:GPL-3.0-or-later"
+      ],
+      "blender_version_min": "5.3.0",
+      "website": "https://github.com/soooonice/blender-remote-extensions/tree/main/addons/QuickSlice",
+      "permissions": {
+        "files": "Read slicer presets and write temporary STL and G-code files"
+      },
+      "tags": [
+        "User Interface"
+      ],
+      "archive_url": "./quick_slice-1.0.0.zip",
+      "archive_size": 34170,
+      "archive_hash": "sha256:ca93657983c83d31b8a76abc881427015ab0c506aa7209fbdab4cfd131c6a6b4"
     }
   ]
 }
