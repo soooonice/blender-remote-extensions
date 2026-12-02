@@ -66,6 +66,7 @@ class QuickFamilyOverlay:
         self.last_error = None
         self.name_handler = None
         self.native_names = {}
+        self.relationships = {}
         self.name_timer = self.sync_names
 
     # ========================================================
@@ -933,7 +934,27 @@ class QuickFamilyOverlay:
             except (ReferenceError, RuntimeError): pass
         self.native_names.clear()
 
+    def restore_relationships(self):
+        for space, original in self.relationships.values():
+            try: space.overlay.show_relationship_lines = original
+            except ReferenceError: pass
+        self.relationships.clear()
+
+    def sync_relationships(self):
+        for win in bpy.context.window_manager.windows:
+            for area in win.screen.areas:
+                if area.type != 'VIEW_3D': continue
+                space = area.spaces.active
+                key = space.as_pointer()
+                if win.scene.quick_family.enabled:
+                    if key not in self.relationships:
+                        self.relationships[key] = (space, space.overlay.show_relationship_lines)
+                        space.overlay.show_relationship_lines = False
+                elif key in self.relationships:
+                    space.overlay.show_relationship_lines = self.relationships.pop(key)[1]
+
     def sync_names(self):
+        self.sync_relationships()
         wanted = {}
         ctx = bpy.context
         for win in ctx.window_manager.windows:
@@ -992,6 +1013,7 @@ class QuickFamilyOverlay:
             bpy.app.timers.register(self.name_timer, first_interval=.15)
 
     def stop(self):
+        self.restore_relationships()
         if bpy.app.timers.is_registered(self.name_timer): bpy.app.timers.unregister(self.name_timer)
         if self.name_handler is not None:
             bpy.types.SpaceView3D.draw_handler_remove(self.name_handler,'WINDOW')

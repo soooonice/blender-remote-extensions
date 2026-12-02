@@ -53,7 +53,47 @@ def load_post_callback(*args):
 # REGISTRATION
 # ============================================================
 
+class QUICKFAMILY_OT_select(bpy.types.Operator):
+    bl_idname = "quickfamily.select_hierarchy"
+    bl_label = "Quick Select Hierarchy"
+    bl_options = {'UNDO'}
+    parents: bpy.props.BoolProperty(default=False)
+
+    @classmethod
+    def poll(cls, ctx):
+        opts = ctx.scene.quick_family
+        return ctx.area and ctx.area.type == 'VIEW_3D' and ctx.mode == 'OBJECT' and opts.enabled and opts.quick_select and bool(ctx.selected_objects)
+
+    def execute(self, ctx):
+        roots = list(ctx.selected_objects)
+        pending = roots[:]
+        visited = set(roots)
+        children = {}
+        if not self.parents:
+            for obj in bpy.data.objects:
+                if obj.parent: children.setdefault(obj.parent, []).append(obj)
+        selectable = set(ctx.selectable_objects)
+        while pending:
+            obj = pending.pop()
+            relatives = (obj.parent,) if self.parents and obj.parent else (() if self.parents else children.get(obj, ()))
+            for relative in relatives:
+                if relative in visited: continue
+                visited.add(relative)
+                pending.append(relative)
+                if relative in selectable: relative.select_set(True)
+        return {'FINISHED'}
+
+
+_bindings = []
+
+
+def remove_bindings():
+    for km, item in _bindings: km.keymap_items.remove(item)
+    _bindings.clear()
+
+
 CLASSES = (
+    QUICKFAMILY_OT_select,
     QuickFamilyPreferences,
     QUICKFAMILY_PG_settings,
     VIEW3D_PT_quick_family,
@@ -132,9 +172,17 @@ def register():
             if callback not in handler_list:
                 handler_list.append(callback)
         _overlay.start()
+        config = bpy.context.window_manager.keyconfigs.addon
+        if config:
+            km = config.keymaps.new(name="3D View", space_type='VIEW_3D')
+            for key, parents in (('LEFT_BRACKET', True), ('RIGHT_BRACKET', False)):
+                item = km.keymap_items.new(QUICKFAMILY_OT_select.bl_idname, key, 'PRESS', ctrl=True, shift=True)
+                _bindings.append((km, item))
+                item.properties.parents = parents
         ns[INSTANCE_KEY] = _overlay
         ns[CLEANUP_KEY] = unregister
     except Exception:
+        remove_bindings()
         if _overlay is not None:
             _overlay.stop()
             _overlay = None
@@ -158,6 +206,7 @@ def register():
 
 
 def unregister():
+    remove_bindings()
 
     global _overlay
     if _overlay is not None:

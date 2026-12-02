@@ -9,3 +9,5 @@
 Show Names 控制选中活动对象时的父子级名称，沿用对应轮廓颜色和深度设置。
 
 活动对象名称使用当前主题的活动选中色；祖先和后代名称遵循轮廓的颜色、透明度与 Decay。
+
+开启 Quick Select 后，在 3D 视图对象模式按 Ctrl+Shift+[ 加选全部祖先，Ctrl+Shift+] 加选全部后代。关闭 Enable QuickFamily 会恢复视口原先的 Relationship Lines 设置。

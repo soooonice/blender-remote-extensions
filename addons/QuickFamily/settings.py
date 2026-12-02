@@ -11,6 +11,7 @@ def update_settings(self, context):
 def update_enabled(self, context):
 
     overlay = bpy.app.driver_namespace.get(INSTANCE_KEY)
+    if overlay is not None: overlay.sync_relationships()
     if not self.enabled and overlay is not None:
         # Release cached GPU resources when all scenes
         # have QuickFamily disabled.
@@ -36,6 +37,8 @@ class QUICKFAMILY_PG_settings(bpy.types.PropertyGroup):
         default=True,
         update=update_enabled,
     )
+
+    quick_select: BoolProperty(name="Quick Select", default=False, description="Ctrl Shift [ selects ancestors; Ctrl Shift ] selects descendants")
 
     show_names: BoolProperty(
         name="Show Names", description="Color the names of parents and children of the selected active object",
@@ -176,7 +179,9 @@ class VIEW3D_PT_quick_family(bpy.types.Panel):
         )
         col = layout.column(align=True)
         col.active = settings.enabled
-        col.prop(settings, "show_names")
+        row = col.row(align=True)
+        row.prop(settings, "show_names")
+        row.prop(settings, "quick_select")
         # ----------------------------------------------------
         # Row 2: Depth
         # ----------------------------------------------------
