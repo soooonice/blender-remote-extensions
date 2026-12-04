@@ -17,3 +17,5 @@
 ## 安装后查看说明
 
 打开 Preferences → Add-ons，搜索 QuickRemapUsers 并展开插件条目。启用插件后即可看到功能说明、使用方法和使用提示。
+
+入口：3D 视图 → N → Quick Nice → QuickRemapUsers。左侧按钮启停功能，点击名称展开；悬停名称查看说明。

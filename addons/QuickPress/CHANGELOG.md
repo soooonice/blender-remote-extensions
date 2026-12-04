@@ -1,4 +1,8 @@
-# BlendCompact — Changelog
+# QuickPress — Changelog
+
+## 1.0.3 · 2026-12-04
+
+- 整合 Quick Nice 面板和独立功能开关。
 
 ## [1.0.2] - 2026-11-21
 

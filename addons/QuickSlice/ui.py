@@ -415,7 +415,7 @@ class QuickSlicePreferences(bpy.types.AddonPreferences):
     def draw(self, context):
         from pathlib import Path
         col = self.layout.column(align=True)
-        col.label(text="3D 视图 → N 侧栏 → View → QuickSlice")
+        col.label(text="3D 视图 → N 侧栏 → Quick Nice → QuickSlice")
         col.label(text="需要 Bambu Studio。选择网格，点击 Slice Selected，再拖动层滑块查看刀路。")
         col.label(text="安装目录：" + str(Path(__file__).resolve().parent), icon='FILE_FOLDER')
 
@@ -433,7 +433,6 @@ def register_ui():
         SLICEPREVIEW_OT_slice_anyway,
         SLICEPREVIEW_OT_cancel,
         SLICEPREVIEW_OT_report,
-        SLICEPREVIEW_PT_panel,
     ]
     for cls in _UI_CLASSES:
         bpy.utils.register_class(cls)

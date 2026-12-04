@@ -257,7 +257,7 @@ class QuickFamilyPreferences(bpy.types.AddonPreferences):
     def draw(self, context):
         from pathlib import Path
         col = self.layout.column(align=True)
-        col.label(text="3D 视图 → N 侧栏 → View → Quick Family")
+        col.label(text="3D 视图 → N 侧栏 → Quick Nice → Quick Family")
         col.label(text="启用层级显示后，选择有父子关系的对象查看轮廓和关系线。")
         col.label(text="安装目录：" + str(Path(__file__).resolve().parent), icon='FILE_FOLDER')
 

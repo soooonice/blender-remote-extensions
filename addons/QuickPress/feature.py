@@ -19,7 +19,7 @@ def _check_job():
     lines = _log.read().decode("utf-8", errors="replace").strip().splitlines()[-2:]
     _log.close()
     _job = _log = None
-    title = "BlendCompact · 副本已保存" if ok else "BlendCompact · 压缩失败"
+    title = "QuickPress · 副本已保存" if ok else "QuickPress · 压缩失败"
 
     def draw(menu, context):
         if ok and len(lines) == 2:
@@ -71,7 +71,7 @@ class WM_OT_blendcompact_copy(bpy.types.Operator):
             self.report({'ERROR'}, str(error))
             return {'CANCELLED'}
         bpy.app.timers.register(_check_job, first_interval=0.4, persistent=True)
-        self.report({'INFO'}, "BlendCompact 正在后台压缩，完成后将显示副本位置")
+        self.report({'INFO'}, "QuickPress 正在后台压缩，完成后将显示副本位置")
         return {'FINISHED'}
 
 
