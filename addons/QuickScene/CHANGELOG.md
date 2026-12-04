@@ -1,5 +1,10 @@
 # QuickScene — Changelog
 
+## 1.2.7 · 2026-12-04
+
+- Quick Nice 使用 Blender 原生侧栏面板标题和折叠样式。
+
+
 ## 1.2.6 · 2026-12-04
 
 - 整合 Quick Nice 面板和独立功能开关。

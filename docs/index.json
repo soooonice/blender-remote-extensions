@@ -8,7 +8,7 @@
       "id": "blendcompact",
       "name": "Quick Press",
       "tagline": "Save verified, compact copies of Blender projects",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "type": "add-on",
       "maintainer": "nice",
       "license": [
@@ -22,16 +22,16 @@
       "tags": [
         "System"
       ],
-      "archive_url": "./blendcompact-1.0.3.zip",
-      "archive_size": 6705,
-      "archive_hash": "sha256:ecc8e6647a9af971d96c2f3276e1078d2d465da39e9c156e57a9133f93256ded"
+      "archive_url": "./blendcompact-1.0.4.zip",
+      "archive_size": 6651,
+      "archive_hash": "sha256:a74e8af4a50367cb13f3a39883be667ea9d84d529d29de48e02fd52825c4dfc9"
     },
     {
       "schema_version": "1.0.0",
       "id": "content_browser",
       "name": "QuickBrowser",
       "tagline": "Browse scene data-blocks with previews and drag-and-drop",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "type": "add-on",
       "maintainer": "nice",
       "license": [
@@ -42,16 +42,16 @@
       "tags": [
         "User Interface"
       ],
-      "archive_url": "./content_browser-1.0.8.zip",
-      "archive_size": 54453,
-      "archive_hash": "sha256:0a847432636c2b98640b2055eec0bfd5bf21ea85a19d6526aab42b46b1cea3bf"
+      "archive_url": "./content_browser-1.0.9.zip",
+      "archive_size": 54400,
+      "archive_hash": "sha256:1f92ccbce5dc1d58275e24526879d27a79a0a52000dbce9c9550968627c776f1"
     },
     {
       "schema_version": "1.0.0",
       "id": "quickfamily",
       "name": "QuickFamily",
       "tagline": "Show object hierarchies with outlines and relationship lines",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "type": "add-on",
       "maintainer": "nice",
       "license": [
@@ -62,16 +62,16 @@
       "tags": [
         "User Interface"
       ],
-      "archive_url": "./quickfamily-1.0.5.zip",
-      "archive_size": 14840,
-      "archive_hash": "sha256:1fe09d793a0144dfbed05a2551a86a4f6f28d8c2b802c1407630662bbefc8136"
+      "archive_url": "./quickfamily-1.0.6.zip",
+      "archive_size": 14793,
+      "archive_hash": "sha256:7e55b12eeb04a40aa04574f51a1fa36ed160ca475c8a87f4d7c66d7268c089b1"
     },
     {
       "schema_version": "1.0.0",
       "id": "quickscene",
       "name": "QuickScene",
       "tagline": "Quick scene and view layer switching",
-      "version": "1.2.6",
+      "version": "1.2.7",
       "type": "add-on",
       "maintainer": "nice",
       "license": [
@@ -82,16 +82,16 @@
       "tags": [
         "User Interface"
       ],
-      "archive_url": "./quickscene-1.2.6.zip",
-      "archive_size": 15708,
-      "archive_hash": "sha256:4abac8cf1ca76efc3909e4f8b951fc808d35234f9850be52096c79bbeb5298d5"
+      "archive_url": "./quickscene-1.2.7.zip",
+      "archive_size": 15675,
+      "archive_hash": "sha256:9ce57a63c39669218be018ebde36d49b1ad9f1308be5ded26b229f85da74d267"
     },
     {
       "schema_version": "1.0.0",
       "id": "quick_remap_users",
       "name": "QuickRemapUsers",
       "tagline": "Batch remap selected data-block users",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "type": "add-on",
       "maintainer": "nice",
       "license": [
@@ -102,16 +102,16 @@
       "tags": [
         "User Interface"
       ],
-      "archive_url": "./quick_remap_users-1.0.3.zip",
-      "archive_size": 6139,
-      "archive_hash": "sha256:cc726d7e6516cb2c6fb4cd3b3ce8956570ebcf5c7ff23c06c20fd9126c588ac5"
+      "archive_url": "./quick_remap_users-1.0.4.zip",
+      "archive_size": 6096,
+      "archive_hash": "sha256:abcd4589621ae1c4048cedbcd928fa8c9ea2b18264343986b9c095d03fa40c83"
     },
     {
       "schema_version": "1.0.0",
       "id": "quick_slice",
       "name": "QuickSlice",
       "tagline": "Preview Bambu Studio toolpaths, filament use and print time",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "type": "add-on",
       "maintainer": "nice",
       "license": [
@@ -125,9 +125,9 @@
       "tags": [
         "User Interface"
       ],
-      "archive_url": "./quick_slice-1.0.2.zip",
-      "archive_size": 34809,
-      "archive_hash": "sha256:98a22cd6af9a911af2019041d275c1a80338275637158ceed485e593c464a6c6"
+      "archive_url": "./quick_slice-1.0.3.zip",
+      "archive_size": 34762,
+      "archive_hash": "sha256:c128bd4d0949cfec5c6faa298622f00d78277477c40b72a9cc7238c0c547c364"
     }
   ]
 }

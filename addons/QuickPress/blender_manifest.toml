@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "blendcompact"
-version = "1.0.3"
+version = "1.0.4"
 name = "Quick Press"
 tagline = "Save verified, compact copies of Blender projects"
 maintainer = "nice"

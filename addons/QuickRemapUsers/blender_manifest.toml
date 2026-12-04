@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "quick_remap_users"
-version = "1.0.3"
+version = "1.0.4"
 name = "QuickRemapUsers"
 tagline = "Batch remap selected data-block users"
 maintainer = "nice"
