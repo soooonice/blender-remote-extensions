@@ -48,6 +48,26 @@
     },
     {
       "schema_version": "1.0.0",
+      "id": "quickcollection",
+      "name": "Quick Collection",
+      "tagline": "Move objects and organize collections in a popup tree",
+      "version": "1.0.0",
+      "type": "add-on",
+      "maintainer": "nice",
+      "license": [
+        "SPDX:GPL-3.0-or-later"
+      ],
+      "blender_version_min": "5.3.0",
+      "website": "https://github.com/soooonice/blender-remote-extensions/tree/main/addons/QuickCollection",
+      "tags": [
+        "User Interface"
+      ],
+      "archive_url": "./quickcollection-1.0.0.zip",
+      "archive_size": 9431,
+      "archive_hash": "sha256:78b354206617e8cd5962445a74450d8b1e9e93535886a0188da197aef138b1ec"
+    },
+    {
+      "schema_version": "1.0.0",
       "id": "quickfamily",
       "name": "QuickFamily",
       "tagline": "Show object hierarchies with outlines and relationship lines",
