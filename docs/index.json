@@ -51,7 +51,7 @@
       "id": "quickcollection",
       "name": "Quick Collection",
       "tagline": "Move objects and organize collections in a popup tree",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "type": "add-on",
       "maintainer": "nice",
       "license": [
@@ -62,9 +62,9 @@
       "tags": [
         "User Interface"
       ],
-      "archive_url": "./quickcollection-1.0.0.zip",
-      "archive_size": 9431,
-      "archive_hash": "sha256:78b354206617e8cd5962445a74450d8b1e9e93535886a0188da197aef138b1ec"
+      "archive_url": "./quickcollection-1.0.1.zip",
+      "archive_size": 9594,
+      "archive_hash": "sha256:a8e6d9a92271b2df6e20056aaa1c94d26a16119f81d6f524286b6fa38da61cbf"
     },
     {
       "schema_version": "1.0.0",

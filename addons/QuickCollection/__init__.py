@@ -22,7 +22,7 @@ class QUICKCOLLECTION_OT_sidebar_toggle(bpy.types.Operator):
 
 
 class QUICKCOLLECTION_PT_quick_nice(bpy.types.Panel):
-    'Quick Collection 1.0.0 · 在物体模式按 M 移动物体、新建集合或拖动调整集合层级。'
+    'Quick Collection 1.0.1 · 在物体模式按 M 移动物体、新建集合或拖动调整集合层级。'
     bl_label = "Quick Collection"
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'

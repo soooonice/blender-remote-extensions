@@ -303,7 +303,7 @@ def valid_drop(context, source_path, target_path, position):
         source and target and old and new and source.collection != target.collection
         and old.collection.is_editable and new.collection.is_editable
         and not contains_collection(source.collection, new.collection)
-        and (old.collection == new.collection or source.collection not in tuple(new.collection.children))
+        and (old.collection == new.collection or all(child != source.collection for child in new.collection.children))
     )
 
 def sync_outliners(context):
@@ -343,7 +343,7 @@ class QUICKCOLLECTION_OT_reorder(bpy.types.Operator):
                 or contains_collection(child, new_parent)):
             self.report({'WARNING'}, "Cannot move to this parent")
             return {'CANCELLED'}
-        if old_parent != new_parent and child in tuple(new_parent.children):
+        if old_parent != new_parent and any(item == child for item in new_parent.children):
             self.report({'WARNING'}, "This collection is already linked to that parent")
             return {'CANCELLED'}
 
@@ -390,7 +390,7 @@ def row_indent(depth, width):
     return min(depth * .65, max(.65, width - TOOLS_WIDTH - 5))
 
 
-def measure_names(context, rows, selected):
+def measure_labels(context, rows, selected):
     """Measure the actual text in UI units, using QuickScene's capped width approach."""
     scale = max(.1, context.preferences.system.ui_scale)
     blf.size(0, context.preferences.ui_styles[0].widget.points * scale)
@@ -402,6 +402,12 @@ def measure_names(context, rows, selected):
     widest = max(measured[path] + row_indent(depth, maximum) for _, path, depth in rows)
     wanted = widest + chrome + .35
     width = min(maximum, max(MIN_WIDTH, math.ceil(wanted * 2) / 2))
+    return width, labels, measured, unit
+
+
+def measure_names(context, rows, selected):
+    width, labels, measured, unit = measure_labels(context, rows, selected)
+    chrome = TOOLS_WIDTH + BOX_PADDING + NAME_PADDING
     space_width = max(blf.dimensions(0, " ")[0] / unit, .001)
     padded = {}
     for _, path, depth in rows:
@@ -545,7 +551,7 @@ class QUICKCOLLECTION_OT_popup(bpy.types.Operator):
         key = context.window.as_pointer()
         BROWSERS.pop(key, None)
         rows = list(tree_rows(context.view_layer.layer_collection))
-        width, _, _ = measure_names(context, rows, selected_collection_uids(context))
+        width, _, _, _ = measure_labels(context, rows, selected_collection_uids(context))
         QUICKCOLLECTION_PT_browser.bl_ui_units_x = math.ceil(width)
         result = bpy.ops.wm.call_panel('INVOKE_DEFAULT', name="QUICKCOLLECTION_PT_browser", keep_open=True)
         if 'INTERFACE' in result:

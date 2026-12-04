@@ -55,6 +55,8 @@ def tree_rows(root):
     while stack:
         layer, path, depth = stack.pop()
         yield layer, path, depth
+        if not layer.children:
+            continue
         branches = {child.collection.session_uid: child for child in layer.children}
         for child in reversed(ordered_children(layer.collection)):
             branch = branches.get(child.session_uid)
