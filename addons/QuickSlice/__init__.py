@@ -22,7 +22,7 @@ class QUICKSLICE_OT_sidebar_toggle(bpy.types.Operator):
 
 
 class QUICKSLICE_PT_quick_nice(bpy.types.Panel):
-    'QuickSlice 1.0.3 · 选择网格并点击 Slice Selected，使用 Bambu Studio 生成逐层打印预览。'
+    'QuickSlice 1.0.4 · 选择网格并点击 Slice Selected，使用 Bambu Studio 生成逐层打印预览。'
     bl_label = "QuickSlice"
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'

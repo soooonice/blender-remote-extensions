@@ -354,6 +354,32 @@ def build_batches(parsed, start=0, count=None, mode=None, sides=None):
     return end - start
 
 
+def _draw_rect(points, border, fill=None):
+    shader = gpu.shader.from_builtin("UNIFORM_COLOR")
+    shader.bind()
+    if fill:
+        shader.uniform_float("color", fill)
+        batch_for_shader(shader, "TRIS", {"pos": points},
+                         indices=((0, 1, 2), (0, 2, 3))).draw(shader)
+    shader.uniform_float("color", border)
+    batch_for_shader(shader, "LINE_STRIP", {"pos": (*points, points[0])}).draw(shader)
+
+
+def _label_plate(x, y, width, height):
+    left, right = x - 6, x + width + 6
+    bottom, top = y - 5, y + height + 4
+    blend = gpu.state.blend_get()
+    line_width = gpu.state.line_width_get()
+    try:
+        gpu.state.blend_set("ALPHA")
+        gpu.state.line_width_set(1.0)
+        _draw_rect(((left, bottom), (right, bottom), (right, top), (left, top)),
+                   (0.75, 0.82, 0.9, 0.5), (0.015, 0.02, 0.03, 0.78))
+    finally:
+        gpu.state.line_width_set(line_width)
+        gpu.state.blend_set(blend)
+
+
 def _draw_labels():
     """Time / filament label floating above every previewed object."""
     if bpy.app.background or not PREVIEWS:
@@ -367,6 +393,8 @@ def _draw_labels():
     from mathutils import Vector
     font = 0
     for name, pv in PREVIEWS.items():
+        if pv.get("hidden"):
+            continue
         anchor = pv.get("anchor")
         est = pv.get("estimate") or {}
         if not anchor or not est.get("time"):
@@ -393,9 +421,38 @@ def _draw_labels():
             bits.append("%.1f g" % float(est["weight_g"]))
         text = "  |  ".join(bits)
         blf.size(font, 12)
+        width, height = blf.dimensions(font, text)
+        x = max(7, min(x - width / 2, region.width - width - 7))
+        y = max(6, min(y + 10, region.height - height - 5))
+        _label_plate(x, y, width, height)
         blf.color(font, 1.0, 1.0, 1.0, 0.95)
-        blf.position(font, x - 30, y + 10, 0)
+        blf.position(font, x, y, 0)
         blf.draw(font, text)
+
+
+def _bed_outline(info, limits):
+    """Undo STL centering so each independent job has its own plate."""
+    area = (limits or {}).get("area")
+    if not info or not area:
+        return None
+    xmin, ymin, xmax, ymax = area
+    bounds = info["bbox_mm"]
+    dx = (xmin + xmax - bounds["xmin"] - bounds["xmax"]) / 2
+    dy = (ymin + ymax - bounds["ymin"] - bounds["ymax"]) / 2
+    scale = info["mm_per_bu"]
+    z = info["world_zmin_mm"] / scale
+    points = tuple(((x - dx) / scale, (y - dy) / scale, z)
+                   for x, y in ((xmin, ymin), (xmax, ymin), (xmax, ymax), (xmin, ymax)))
+    w, d, h = info["size_mm"]
+    over = (w > xmax - xmin + 0.01 or d > ymax - ymin + 0.01 or
+            (limits.get("height") and h > limits["height"] + 0.01))
+    return points, (1.0, 0.04, 0.02, 1.0) if over else (0.2, 0.8, 1.0, 0.85)
+
+
+def _ensure_preview_handler():
+    if not bpy.app.background and not STATE.get("draw_handle"):
+        STATE["draw_handle"] = bpy.types.SpaceView3D.draw_handler_add(
+            _draw_preview, (), "WINDOW", "POST_VIEW")
 
 
 def _draw_preview():
@@ -415,6 +472,8 @@ def _draw_preview():
     shader.uniform_float("ModelViewProjectionMatrix", region.perspective_matrix)
 
     for name, pv in PREVIEWS.items():
+        if pv.get("hidden"):
+            continue
         batches = pv.get("batches") or []
         if not batches:
             continue
@@ -433,9 +492,18 @@ def _draw_preview():
     # translucent surface of the printed model, like the Bambu preview skin
     gpu.state.depth_mask_set(False)
     for pv in PREVIEWS.values():
+        if pv.get("hidden"):
+            continue
         ghost = pv.get("ghost")
         if ghost is not None:
             ghost.draw(shader)
+
+    if ctx.scene.slice_preview_bed:
+        for pv in PREVIEWS.values():
+            if not pv.get("hidden"):
+                outline = _bed_outline(pv.get("bed_info"), STATE.get("bed_limits"))
+                if outline:
+                    _draw_rect(*outline)
 
     gpu.state.depth_mask_set(True)
     gpu.state.depth_test_set("NONE")
@@ -464,7 +532,7 @@ def _find_object(name):
 def _new_preview(name):
     return {"name": name, "batches": [], "ghost": None, "parsed": None,
             "cfg": None, "timings": {}, "estimate": None,
-            "hidden_before": False, "repaired": 0, "state": "queued",
+            "repaired": 0, "state": "queued",
             "layer": 0, "healed": False,
             "color": tuple(STATE.get("filament_rgb") or FILAMENT_COLOR),
             "anchor": None}
@@ -830,7 +898,7 @@ def _commit_build():
         obj = _find_object(name)
         info = (st.get("extras") or {}).get("export") or {}
         if obj is not None:
-            pv["hidden_before"] = bool(obj.hide_viewport)
+            pv.setdefault("hidden_before", bool(obj.hide_viewport))
             obj.hide_viewport = True
             used_info = (info.get("healed_info") if info.get("used_heal")
                          else info) or info
@@ -865,9 +933,6 @@ def _commit_build():
         if not bpy.app.background:
             # draw handlers only make sense with a real UI; registering them in
             # background mode can crash Blender on exit
-            if not st.get("draw_handle"):
-                st["draw_handle"] = bpy.types.SpaceView3D.draw_handler_add(
-                    _draw_preview, (), "WINDOW", "POST_VIEW")
             if not st.get("sync_timer"):
                 bpy.app.timers.register(_sync_active_layer, first_interval=0.5)
                 st["sync_timer"] = True
@@ -999,6 +1064,7 @@ def _queue_next():
     if pv is None:
         pv = _new_preview(name)
         PREVIEWS[name] = pv
+    pv.setdefault("hidden_before", bool(obj.hide_viewport))
     pv["state"] = "slicing"
     st["build_color"] = tuple(pv.get("color") or st.get("filament_rgb")
                                or FILAMENT_COLOR)
@@ -1011,6 +1077,9 @@ def _queue_next():
         _log("ERROR " + st["error"])
         return
     st["timings"] = {"export": info["export_s"]}
+    # Install before fit validation so even the first rejected job can warn.
+    pv["bed_info"] = info
+    _ensure_preview_handler()
     dims = info["size_mm"]
     _log("exported '%s': %d tris, %.2f x %.2f x %.2f mm" % (
         info["object"], info["triangles"], dims[0], dims[1], dims[2]))
@@ -1106,6 +1175,7 @@ def _start_queue(objs, defects=None):
         st["cfg"] = cfg
         st["dirty"] = False
         st["limits"] = read_machine_limits(cfg["machine_json"])
+        st["bed_limits"] = st["limits"]
         area = st["limits"].get("area")
         st["target_xy"] = ((area[0] + area[2]) * 0.5, (area[1] + area[3]) * 0.5) \
             if area else (0.0, 0.0)
@@ -1228,6 +1298,7 @@ def _on_settings_change(self, context):
 def _seed_from_cfg(cfg):
     """Copy the preset defaults into the panel properties."""
     d = preset_defaults(cfg)
+    STATE["bed_limits"] = read_machine_limits(cfg["machine_json"])
     scene = bpy.context.scene
     _SYNC_GUARD["busy"] = True
     try:

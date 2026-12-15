@@ -131,7 +131,7 @@
       "id": "quick_slice",
       "name": "QuickSlice",
       "tagline": "Preview Bambu Studio toolpaths, filament use and print time",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "type": "add-on",
       "maintainer": "nice",
       "license": [
@@ -145,9 +145,9 @@
       "tags": [
         "User Interface"
       ],
-      "archive_url": "./quick_slice-1.0.3.zip",
-      "archive_size": 34762,
-      "archive_hash": "sha256:c128bd4d0949cfec5c6faa298622f00d78277477c40b72a9cc7238c0c547c364"
+      "archive_url": "./quick_slice-1.0.4.zip",
+      "archive_size": 36452,
+      "archive_hash": "sha256:40e5385287a0986ac6af45afdfaece3b9515db5457933b8d736e7cb068909691"
     }
   ]
 }

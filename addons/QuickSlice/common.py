@@ -4,7 +4,7 @@ import numpy as np
 import threading
 
 
-VERSION = "1.0"
+VERSION = "1.0.4"
 
 
 CLI_TIMEOUT = 300.0

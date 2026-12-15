@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-from .common import FILAMENT_COLOR
+from .common import FEATURE_COLORS, FALLBACK_COLOR, FILAMENT_COLOR
 from .common import INFILL_PATTERNS
 from .common import STATE
 from .common import SUPPORT_COLOR
@@ -77,6 +77,23 @@ class SLICEPREVIEW_OT_expand(bpy.types.Operator):
                     obj.slice_preview_layer = layer
                 finally:
                     _SYNC_GUARD["busy"] = False
+        _tag_redraw()
+        return {"FINISHED"}
+
+
+class SLICEPREVIEW_OT_visibility(bpy.types.Operator):
+    bl_idname = "slicepreview.visibility"
+    bl_label = "Toggle Preview Visibility"
+    bl_description = "Show or hide this preview while keeping its slice data"
+    bl_options = {"INTERNAL"}
+
+    name: bpy.props.StringProperty()
+
+    def execute(self, context):
+        pv = PREVIEWS.get(self.name)
+        if pv is None:
+            return {"CANCELLED"}
+        pv["hidden"] = not pv.get("hidden")
         _tag_redraw()
         return {"FINISHED"}
 
@@ -257,8 +274,16 @@ class SLICEPREVIEW_PT_panel(bpy.types.Panel):
         act_obj = context.active_object
         if act_obj is not None and act_obj.name in PREVIEWS:
             st["active"] = act_obj.name
-        active = st.get("active")
-        pv = PREVIEWS.get(active) if active else None
+        busy = st["phase"] in ("slicing", "parsing", "building")
+        actions = layout.row(align=True)
+        actions.enabled = not busy
+        actions.scale_y = 1.25
+        primary = actions.row(align=True)
+        primary.alert = bool(st.get("dirty")) and not busy
+        primary.operator("slicepreview.reslice", icon="RENDER_STILL")
+        clear = actions.row(align=True)
+        clear.enabled = bool(PREVIEWS)
+        clear.operator("slicepreview.clear_all", text="", icon="TRASH")
 
         # ---- status -----------------------------------------------------
         if st["phase"] == "error":
@@ -313,14 +338,27 @@ class SLICEPREVIEW_PT_panel(bpy.types.Panel):
         col.prop(scene, "slice_preview_printer", text="Printer")
         col.prop(scene, "slice_preview_nozzle", text="Nozzle")
         col.prop(scene, "slice_preview_layer_height", text="Layer height")
+        presets = settings.row(align=True)
+        for height in (0.12, 0.16, 0.20, 0.28):
+            op = presets.operator("wm.context_set_float", text=f"{height:.2f}",
+                                  depress=abs(scene.slice_preview_layer_height - height) < 1e-5)
+            op.data_path = "scene.slice_preview_layer_height"
+            op.value = height
+        col = settings.column()
+        col.use_property_split = True
+        col.use_property_decorate = False
         col.prop(scene, "slice_preview_support", text="Support")
         if scene.slice_preview_support != "none":
-            col.prop(scene, "slice_preview_support_angle", text="Angle")
-            col.prop(scene, "slice_preview_support_z", text="Top gap")
-            col.prop(scene, "slice_preview_support_xy", text="XY gap")
-            col.prop(scene, "slice_preview_support_iface", text="If. gap")
-            col.prop(scene, "slice_preview_support_branch", text="Branch")
-            col.prop(scene, "slice_preview_support_small", text="Drop small")
+            opened = scene.slice_preview_advanced
+            header = col.row()
+            header.use_property_split = False
+            header.prop(scene, "slice_preview_advanced", text="Support Advanced",
+                        icon="TRIA_DOWN" if opened else "TRIA_RIGHT", emboss=False, toggle=True)
+            if opened:
+                for key, title in (("angle", "Angle"), ("z", "Top gap"),
+                                   ("xy", "XY gap"), ("iface", "Interface gap"),
+                                   ("branch", "Branch"), ("small", "Drop small")):
+                    col.prop(scene, "slice_preview_support_" + key, text=title)
 
         col.prop(scene, "slice_preview_walls", text="Walls")
         col.separator()
@@ -329,14 +367,6 @@ class SLICEPREVIEW_PT_panel(bpy.types.Panel):
         col.separator()
         col.prop(scene, "slice_preview_color", text="Color")
         col.prop(scene, "slice_preview_support_color", text="Support color")
-        if st.get("dirty") and st["phase"] not in ("slicing", "parsing",
-                                                   "building"):
-            settings.label(text="Changed - slice again", icon="INFO")
-
-        row = layout.row(align=True)
-        row.scale_y = 1.1
-        row.operator("slicepreview.reslice", icon="RENDER_STILL")
-        row.operator("slicepreview.clear_all", text="Clear All", icon="TRASH")
 
         if not PREVIEWS:
             return
@@ -346,31 +376,37 @@ class SLICEPREVIEW_PT_panel(bpy.types.Panel):
         row.prop(scene, "slice_preview_sides", text="")
         row.operator("slicepreview.report", text="", icon="CONSOLE")
 
-        # ---- estimates for the current selection -------------------------
+        layout.prop(scene, "slice_preview_bed")
+        if scene.slice_preview_shading == "line_type":
+            legend = layout.box()
+            legend.label(text="Line Type")
+            features = {key for p in PREVIEWS.values()
+                        for key in (p.get("parsed") or {}).get("features", ())}
+            for key in sorted(features):
+                item = legend.row(align=True)
+                item.template_node_socket(color=(*FEATURE_COLORS.get(key, FALLBACK_COLOR), 1.0))
+                item.label(text=key)
+
+        # Each preview is a separate print job.
         sel = _selected_previews(context) or list(PREVIEWS.values())
         total_time = 0
-        sum_all = sum_main = sum_sup = sum_flush = sum_tower = 0.0
+        weight = support = 0.0
         for p in sel:
-            e = p.get("estimate") or {}
-            total_time += _time_to_sec(e.get("time"))
-            parsed = p.get("parsed")
-            if parsed:
-                t, m, sup, fl, tw = _usage_split(parsed)
-                sum_all += t
-                sum_main += m
-                sum_sup += sup
-                sum_flush += fl
-                sum_tower += tw
+            estimate = p.get("estimate") or {}
+            total_time += _time_to_sec(estimate.get("time"))
+            if p.get("parsed"):
+                grams, _, sup, _, _ = _usage_split(p["parsed"])
+                weight += grams
+                support += sup
             else:
-                sum_all += float(e.get("weight_g") or 0.0)
-        usage_txt = ("%.1f g (Other %s g + Sup %s g)"
-                     % (sum_all, _g(sum_main), _g(sum_sup))
-                     if sum_sup > 0.0 else "%.1f g" % sum_all)
+                weight += float(estimate.get("weight_g") or 0)
         box = layout.box()
-        row = box.row(align=True)
-        row.label(text="Separate jobs (%d objects)" % len(sel), icon="TIME")
-        row.label(text="%s  |  %s" % (_fmt_sec(total_time)
-                                      if total_time else "?", usage_txt))
+        box.label(text=f"Separate jobs ({len(sel)})")
+        split = box.split(factor=0.5)
+        split.label(text=_fmt_sec(total_time) if total_time else "?", icon="TIME")
+        split.label(text=f"{_g(weight)} g")
+        share = f"{support / weight:.1%}" if weight else "-"
+        box.label(text=f"Support: {_g(support)} g ({share})")
 
         # ---- object list ---------------------------------------------------
         box = layout.box()
@@ -382,9 +418,15 @@ class SLICEPREVIEW_PT_panel(bpy.types.Panel):
                               icon="DISCLOSURE_TRI_DOWN" if is_open
                               else "DISCLOSURE_TRI_RIGHT", emboss=False)
             op.name = name
-            row.label(text=name[:18])
-            row.label(text=_fmt_est(p))
+            row.label(text=name)
+            row.operator("slicepreview.visibility", text="",
+                         icon="HIDE_ON" if p.get("hidden") else "HIDE_OFF").name = name
+            controls = row.row(align=True)
+            controls.enabled = not busy
+            controls.operator("slicepreview.obj_update", text="", icon="FILE_REFRESH").name = name
+            controls.operator("slicepreview.obj_clear", text="", icon="X").name = name
             if is_open:
+                box.label(text=_fmt_est(p))
                 row_obj = _find_object(name)
                 if row_obj is not None:
                     head = box.row(align=True)
@@ -399,14 +441,6 @@ class SLICEPREVIEW_PT_panel(bpy.types.Panel):
                     sub.use_property_split = True
                     sub.use_property_decorate = False
                     sub.prop(row_obj, "slice_preview_color", text="Color")
-                subrow = sub.row(align=True)
-                up = subrow.operator("slicepreview.obj_update", text="Update",
-                                     icon="FILE_REFRESH")
-                up.name = name
-                cl = subrow.operator("slicepreview.obj_clear", text="Clear",
-                                     icon="X")
-                cl.name = name
-
 
 
 class QuickSlicePreferences(bpy.types.AddonPreferences):
@@ -426,6 +460,7 @@ def register_ui():
         QuickSlicePreferences,        SLICEPREVIEW_OT_clear,
         SLICEPREVIEW_OT_clear_all,
         SLICEPREVIEW_OT_expand,
+        SLICEPREVIEW_OT_visibility,
         SLICEPREVIEW_OT_obj_update,
         SLICEPREVIEW_OT_obj_clear,
         SLICEPREVIEW_OT_reslice,
@@ -436,6 +471,11 @@ def register_ui():
     ]
     for cls in _UI_CLASSES:
         bpy.utils.register_class(cls)
+    bpy.types.Scene.slice_preview_advanced = bpy.props.BoolProperty(
+        name="Support Advanced", default=False, options={"SKIP_SAVE"})
+    bpy.types.Scene.slice_preview_bed = bpy.props.BoolProperty(
+        name="Show Print Bed", description="Show the plate centered under each job. Red indicates oversize",
+        default=False)
     bpy.types.Scene.slice_preview_layer = bpy.props.IntProperty(
         name="Layer",
         description="Topmost layer shown in the preview",
@@ -573,7 +613,8 @@ def unregister_ui():
             delattr(bpy.types.Object, attr)
         except Exception:
             pass
-    for attr in ("slice_preview_printer", "slice_preview_nozzle",
+    for attr in ("slice_preview_advanced", "slice_preview_bed", "slice_preview_sides",
+                 "slice_preview_printer", "slice_preview_nozzle",
                  "slice_preview_layer_height", "slice_preview_walls",
                  "slice_preview_support_angle", "slice_preview_support_z",
                  "slice_preview_support_xy", "slice_preview_support_iface",
