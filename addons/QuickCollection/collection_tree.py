@@ -8,12 +8,57 @@ def append_path(path, collection):
     return f"{path}/{collection.session_uid}" if path else str(collection.session_uid)
 
 
+def ancestor_paths(path: str) -> list[str]:
+    """Return proper ancestors in root-to-parent order."""
+    return [path[:index] for index, char in enumerate(path) if char == "/"]
+
+
+def prune_redundant_descendants(paths) -> list[str]:
+    """Keep the first occurrence of each path without a selected ancestor."""
+    unique = dict.fromkeys(paths)
+    return [
+        path for path in unique
+        if path and not any(parent in unique for parent in ancestor_paths(path))
+    ]
+
+
+def find_layer_paths(root_layer, target_layer) -> list[str]:
+    """Find an exact LayerCollection branch or every branch of a Collection."""
+    if target_layer is None:
+        return []
+    if hasattr(target_layer, "session_uid"):
+        return find_collection_paths(root_layer, {target_layer.session_uid})
+    return [path for layer, path in _layer_branches(root_layer) if layer == target_layer]
+
+
+def find_collection_paths(root_layer, collection_uids) -> list[str]:
+    """Find all branches for a group of Collection session UIDs in one traversal."""
+    targets = set(collection_uids)
+    if not targets:
+        return []
+    return [
+        path for layer, path in _layer_branches(root_layer)
+        if layer.collection.session_uid in targets
+    ]
+
+
+def _layer_branches(root):
+    if root is None:
+        return
+    stack = [(root, append_path("", root.collection))]
+    while stack:
+        layer, path = stack.pop()
+        yield layer, path
+        for child in reversed(list(layer.children)):
+            stack.append((child, append_path(path, child.collection)))
+
+
 def resolve_branch_from_root(root, path):
     """Resolve a slash-separated session_uid path starting from a root LayerCollection."""
     if root is None or not path:
         return None
     root_uid, _, remaining = path.partition("/")
-    if root_uid != str(root.collection.session_uid):
+    if root_uid != str(root.collection.session_uid) or path.endswith("/"):
         return None
     layer = root
     for uid in remaining.split("/") if remaining else ():
@@ -80,7 +125,9 @@ def tree_rows(root, expanded=None):
     Otherwise, root (depth 0) always expands to show top-level collections,
     and deeper collections expand only when their path is present in `expanded`.
     """
-    stack = [(root, str(root.collection.session_uid), 0)]
+    if root is None:
+        return
+    stack = [(root, append_path("", root.collection), 0)]
     while stack:
         layer, path, depth = stack.pop()
         has_children = bool(layer.children)
@@ -108,17 +155,50 @@ def descendant_branch_paths(layer, path):
             stack.append((child, append_path(current_path, child.collection)))
 
 
+def is_branch_or_descendant(path: str, prefix: str) -> bool:
+    """Return True if `path` equals `prefix` or is a descendant branch of `prefix`."""
+    return bool(prefix) and (path == prefix or path.startswith(prefix + "/"))
+
+
+def is_editable_data(data) -> bool:
+    """Return True when a Blender ID can be safely modified in place."""
+    return data is not None and bool(data.is_editable) and not bool(data.override_library)
+
+
+def is_editable_non_root_branch(context, path: str) -> bool:
+    """Return True if `path` is a non-root branch whose collection and parent are editable."""
+    if "/" not in path:
+        return False
+    layer = resolve_branch(context, path)
+    if layer is None or not is_editable_data(layer.collection):
+        return False
+    parent = resolve_branch(context, path.rpartition("/")[0])
+    return parent is not None and is_editable_data(parent.collection)
+
+
+def layer_display_name(layer, root=None) -> str:
+    """Return the localized Scene Collection label for root, or the collection's name."""
+    if root is not None and layer == root:
+        try:
+            from bpy.app.translations import pgettext_iface
+            return pgettext_iface("Scene Collection")
+        except ImportError:
+            return "Scene Collection"
+    return layer.collection.name
+
+
+def remap_branch_path(path: str, old_path: str, new_path: str) -> str:
+    """Replace a branch prefix, respecting the boundaries of path components."""
+    if old_path and new_path and is_branch_or_descendant(path, old_path):
+        return new_path + path[len(old_path):]
+    return path
+
+
 def remap_expanded_paths(expanded, old_path, new_path):
     """Remap expanded branch paths after a collection moves to a new parent."""
-    if not expanded or not old_path or old_path == new_path:
+    if not expanded or not old_path or not new_path or old_path == new_path:
         return
-    prefix = old_path + "/"
-    remapped = {
-        new_path if entry == old_path else (
-            new_path + entry[len(old_path):] if entry.startswith(prefix) else entry
-        )
-        for entry in expanded
-    }
+    remapped = {remap_branch_path(entry, old_path, new_path) for entry in expanded}
     expanded.clear()
     expanded.update(remapped)
 
