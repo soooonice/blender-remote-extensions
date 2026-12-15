@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "quickcollection"
-version = "1.0.2"
+version = "1.1.0"
 name = "Quick Collection"
 tagline = "Move objects and organize collections in a popup tree"
 maintainer = "nice"
