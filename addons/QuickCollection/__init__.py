@@ -25,7 +25,7 @@ class QUICKCOLLECTION_OT_sidebar_toggle(bpy.types.Operator):
 
 
 class QUICKCOLLECTION_PT_quick_nice(bpy.types.Panel):
-    'Quick Collection 1.1.0 · 在物体模式按 M 打开大纲风格集合树：多选、右键菜单管理、拖拽排序、重命名与移动物体。'
+    'Quick Collection 1.1.1 · 在物体模式按 M 打开大纲风格集合树：多选、右键菜单管理、拖拽排序、重命名与移动物体。'
     bl_label = "Quick Collection"
     bl_space_type = 'VIEW_3D'
     bl_region_type = 'UI'

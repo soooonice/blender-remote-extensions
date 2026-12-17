@@ -1,3 +1,7 @@
+# 1.1.1
+
+- 修复 Quick Collection 弹窗关闭后仍拦截 `F2` 的问题。弹窗打开时，按 `F2` 可重命名单个或多个选中的集合。关闭弹窗后，`F2` 恢复 Blender 默认行为。
+
 # 1.1.0
 
 - 重构为原生大纲视图（Outliner）主风格 UI：模块化拆分为 `collection_tree`、`state`、`operators`、`ui`、`feature`，结合 `blf` 实际文本宽度测量与动态 `layout.ui_units_x` 实现弹窗宽度自适应，并保持原生 `split` + `alignment = 'LEFT'` 严格左对齐缩进；顶部右上角仅保留轻量 `+` 新建按钮，移除右侧竖排工具栏、底部常驻输入框与底部移动按钮条。

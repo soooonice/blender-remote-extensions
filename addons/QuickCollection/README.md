@@ -1,4 +1,4 @@
-# Quick Collection 1.1.0
+# Quick Collection 1.1.1
 
 在 Blender 5.3 或更高版本的 3D 视图中进入物体模式，按 `M` 打开当前视图层的集合树弹窗。也可从 N 面板 → Quick Nice → Quick Collection 打开。
 

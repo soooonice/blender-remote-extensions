@@ -236,13 +236,14 @@ class QUICKCOLLECTION_OT_drag_watch(bpy.types.Operator):
             self.cancel(context)
             return {'FINISHED', 'PASS_THROUGH'}
 
+        if width <= 0 or height <= 0:
+            self.cancel(context)
+            return {'FINISHED', 'PASS_THROUGH'}
+
         if event.type == 'F2':
             if event.value == 'PRESS' and not event.is_repeat:
                 self._invoke_rename(context)
             return {'RUNNING_MODAL'}
-
-        if width <= 0 or height <= 0:
-            return {'PASS_THROUGH'}
 
         if (
             not self.drag.source
